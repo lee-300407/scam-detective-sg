@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Scam Detective SG is an interactive scam investigation game for Singapore. Think before you click.">
+  <meta name="theme-color" content="#101827">
+  <title>{% block title %}Scam Detective SG{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header" data-site-header>
+    <div class="site-header__inner">
+      <a class="brand" href="{{ url_for('index') }}" aria-label="Scam Detective SG home">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </span>
+        <span class="brand__text">Scam Detective <span>SG</span></span>
+      </a>
+
+      <button
+        class="nav-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="primary-nav"
+        aria-label="Open navigation menu"
+        data-nav-toggle
+      >
+        <i data-lucide="menu" class="nav-toggle__icon nav-toggle__icon--open" aria-hidden="true"></i>
+        <i data-lucide="x" class="nav-toggle__icon nav-toggle__icon--close" aria-hidden="true"></i>
+      </button>
+
+      <div class="site-header__nav" id="primary-nav" data-nav-panel>
+        <nav class="site-nav" aria-label="Primary">
+          {% block nav %}
+          <a class="site-nav__link" href="{{ url_for('index') }}">Home</a>
+          <a class="site-nav__link" href="{{ url_for('dashboard') }}">Dashboard</a>
+          <a class="site-nav__link" href="{{ url_for('progress') }}">Progress</a>
+          <a class="site-nav__link" href="{{ url_for('analysis') }}">AI Analysis</a>
+          {% endblock %}
+        </nav>
+        <div class="site-header__actions">
+          {% block header_actions %}
+          <a class="button button--small button--primary" href="{{ url_for('dashboard') }}">Start Investigation</a>
+          {% endblock %}
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-shell">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <div class="site-footer__row">
+        <div class="site-footer__identity">
+          <a class="site-footer__brand" href="{{ url_for('index') }}">Scam Detective <span>SG</span></a>
+          <p>Interactive scam-spotting training for Singapore.</p>
+        </div>
+        <nav class="site-footer__links" aria-label="Safety resources">
+          <a href="https://www.scamshield.gov.sg/" target="_blank" rel="noopener noreferrer">
+            ScamShield
+            <i data-lucide="external-link" aria-hidden="true"></i>
+          </a>
+          <a href="https://www.police.gov.sg/" target="_blank" rel="noopener noreferrer">
+            Singapore Police Force
+            <i data-lucide="external-link" aria-hidden="true"></i>
+          </a>
+          <a href="{{ url_for('health') }}">System status</a>
+        </nav>
+      </div>
+      <div class="site-footer__row site-footer__row--bottom">
+        <span>&copy; 2026 Scam Detective SG</span>
+        <span>All cases are fictional simulations. When in doubt, verify through official channels.</span>
+      </div>
+    </div>
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

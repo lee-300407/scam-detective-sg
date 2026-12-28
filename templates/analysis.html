@@ -1,0 +1,318 @@
+{% extends "base.html" %}
+
+{% block title %}AI Scam Analysis · Scam Detective SG{% endblock %}
+
+{% block nav %}
+<a class="site-nav__link" href="{{ url_for('index') }}">Home</a>
+<a class="site-nav__link" href="{{ url_for('dashboard') }}">Dashboard</a>
+<a class="site-nav__link" href="{{ url_for('progress') }}">Progress</a>
+<a class="site-nav__link is-active" href="{{ url_for('analysis') }}" aria-current="page">AI Analysis</a>
+{% endblock %}
+
+{% block header_actions %}
+<span class="header-rank">
+  <i data-lucide="sparkles" aria-hidden="true"></i>
+  Powered by Qwen
+</span>
+{% endblock %}
+
+{% block content %}
+<div
+  class="analysis-page"
+  data-analysis
+  data-analyze-url="{{ url_for('api_analysis') }}"
+  data-ai-configured="{{ 'true' if ai_configured else 'false' }}"
+  data-min-length="{{ min_length }}"
+  data-max-length="{{ max_length }}"
+>
+  <header class="case-header">
+    <a class="case-back-link" href="{{ url_for('dashboard') }}">
+      <i data-lucide="arrow-left" aria-hidden="true"></i>
+      Back to dashboard
+    </a>
+    <div class="case-header__row">
+      <div>
+        <p class="eyebrow">AI Scam Analysis &middot; Powered by Qwen</p>
+        <h1>Not sure about a message?<br><span class="text-cyan">Let AI take a first look.</span></h1>
+      </div>
+      <div class="case-header__tags" aria-label="Analysis details">
+        <span class="case-tag">
+          <i data-lucide="sparkles" aria-hidden="true"></i>
+          Qwen
+        </span>
+        <span class="case-tag">
+          <i data-lucide="list-checks" aria-hidden="true"></i>
+          Low / Medium / High risk
+        </span>
+      </div>
+    </div>
+    <p class="case-header__summary">
+      Paste a suspicious SMS, email, or chat message. Qwen will flag the phrases that look
+      risky, explain each one in plain English, and suggest safe next steps. This analysis
+      is not a guarantee &mdash; always verify before you act.
+    </p>
+  </header>
+
+  <div class="case-layout analysis-layout">
+    <section class="case-panel analysis-input-panel" aria-labelledby="message-title">
+      {% if not ai_configured %}
+      <div class="notice-card" role="status">
+        <span class="notice-card__icon" aria-hidden="true">
+          <i data-lucide="plug-zap"></i>
+        </span>
+        <div>
+          <strong>AI analysis is not connected yet</strong>
+          <p>
+            Add your Alibaba Cloud Qwen API key to the <code>.env</code> file as
+            <code>QWEN_API_KEY=...</code> (or <code>DASHSCOPE_API_KEY=...</code>) and restart
+            the app. You can still try the example buttons below to see how the form works.
+          </p>
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="analysis-head">
+        <p class="panel-step"><span class="panel-step__number">1</span> Paste the message</p>
+        <h2 id="message-title">What did you receive?</h2>
+        <p class="panel-hint">
+          Copy the full text, including the sender name, links, and any deadlines. Keep the
+          wording exactly as you received it.
+        </p>
+      </div>
+
+      <form id="analysis-form" novalidate>
+        <label class="field-label" for="message-input">Suspicious message</label>
+        <span class="field-hint" id="message-hint">
+          SMS, email, or chat message. Never paste real passwords, PINs, or one-time codes.
+        </span>
+        <textarea
+          class="reasoning-input analysis-textarea"
+          id="message-input"
+          name="message"
+          rows="8"
+          maxlength="{{ max_length }}"
+          placeholder="Paste the suspicious message here..."
+          aria-describedby="message-hint message-count"
+          data-message-input
+        ></textarea>
+        <div class="field-meta">
+          <span>Text is sent to Qwen for this analysis only</span>
+          <span class="analysis-meta__right">
+            <span id="message-count" data-message-count>0 / {{ max_length }}</span>
+            <button type="button" class="clear-selection" data-clear-input disabled>Clear</button>
+          </span>
+        </div>
+
+        <div class="example-row">
+          <span class="example-row__label">No message handy? Try an example:</span>
+          <div class="example-chips">
+            {% for example in examples %}
+            <button
+              type="button"
+              class="example-chip"
+              data-example-fill
+              data-example-text="{{ example.text }}"
+            >
+              <i data-lucide="{{ example.icon }}" aria-hidden="true"></i>
+              {{ example.label }}
+            </button>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="form-error" data-form-error role="alert" hidden></div>
+
+        <button
+          class="button button--primary submit-button"
+          type="submit"
+          data-analyze-button
+          {% if not ai_configured %}disabled aria-disabled="true"{% endif %}
+        >
+          <span class="button__spinner" aria-hidden="true"></span>
+          <span class="button__label" data-analyze-label>Analyze message</span>
+          <i data-lucide="sparkles" class="button__icon" aria-hidden="true"></i>
+        </button>
+        <p class="submit-hint" data-analyze-hint>
+          {% if ai_configured %}
+          Paste a message of at least {{ min_length }} characters to analyze.
+          {% else %}
+          AI analysis becomes available once QWEN_API_KEY is set on the server.
+          {% endif %}
+        </p>
+      </form>
+
+      <div class="analysis-loading" data-analysis-loading role="status" aria-live="polite" hidden>
+        <span class="analysis-loading__spinner" aria-hidden="true"></span>
+        <div>
+          <strong>Qwen is reading the message...</strong>
+          <p>Checking for scam patterns, risky requests, and pressure tactics. This usually takes a few seconds.</p>
+        </div>
+      </div>
+    </section>
+
+    <aside class="case-panel analysis-guide-panel" aria-labelledby="guide-title">
+      <p class="panel-step"><span class="panel-step__number">2</span> Before you paste</p>
+      <h2 id="guide-title">What Qwen looks for</h2>
+      <ul class="guide-list">
+        <li>
+          <span class="guide-list__icon" aria-hidden="true"><i data-lucide="link-2"></i></span>
+          <div>
+            <strong>Look-alike links</strong>
+            <small>Web addresses that mimic a trusted brand or hide where they really go.</small>
+          </div>
+        </li>
+        <li>
+          <span class="guide-list__icon" aria-hidden="true"><i data-lucide="timer"></i></span>
+          <div>
+            <strong>Urgency and threats</strong>
+            <small>Countdowns, threats to suspend accounts, or pressure to act right now.</small>
+          </div>
+        </li>
+        <li>
+          <span class="guide-list__icon" aria-hidden="true"><i data-lucide="circle-dollar-sign"></i></span>
+          <div>
+            <strong>Unusual payment requests</strong>
+            <small>Small "release" fees, transfers to unfamiliar accounts, or crypto payments.</small>
+          </div>
+        </li>
+        <li>
+          <span class="guide-list__icon" aria-hidden="true"><i data-lucide="key-round"></i></span>
+          <div>
+            <strong>Requests for personal information</strong>
+            <small>Passwords, PINs, one-time codes, NRIC details, or full card numbers.</small>
+          </div>
+        </li>
+        <li>
+          <span class="guide-list__icon" aria-hidden="true"><i data-lucide="user-round"></i></span>
+          <div>
+            <strong>Impersonation</strong>
+            <small>Messages pretending to be your bank, a delivery firm, or a government agency.</small>
+          </div>
+        </li>
+        <li>
+          <span class="guide-list__icon" aria-hidden="true"><i data-lucide="gift"></i></span>
+          <div>
+            <strong>Too-good-to-be-true offers</strong>
+            <small>Easy high-paying jobs, guaranteed returns, or prizes you never entered for.</small>
+          </div>
+        </li>
+      </ul>
+
+      <div class="disclaimer-card" role="note">
+        <span class="disclaimer-card__icon" aria-hidden="true"><i data-lucide="info"></i></span>
+        <div>
+          <strong>A helper, not a guarantee</strong>
+          <p>{{ disclaimer }}</p>
+        </div>
+      </div>
+
+      <div class="privacy-note">
+        <i data-lucide="lock" aria-hidden="true"></i>
+        <p>
+          Your message is sent to Alibaba Cloud's Qwen model to produce this analysis. Avoid
+          pasting real passwords, PINs, full card numbers, or one-time codes.
+        </p>
+      </div>
+    </aside>
+  </div>
+
+  <section
+    class="analysis-result"
+    data-analysis-result
+    hidden
+    tabindex="-1"
+    aria-labelledby="analysis-headline"
+  >
+    <div class="report-banner analysis-banner" data-risk-banner data-risk-theme="low">
+      <div class="report-banner__copy">
+        <p class="panel-step"><span class="panel-step__number">3</span> AI analysis result</p>
+        <div class="report-tags">
+          <span class="risk-badge" data-risk-badge></span>
+          <span class="report-rating">AI estimate</span>
+        </div>
+        <h2 id="analysis-headline" data-analysis-headline>Analysis complete.</h2>
+        <p class="report-subline" data-analysis-summary></p>
+      </div>
+      <div class="risk-scale" data-risk-scale role="img" aria-label="Risk level scale from low to high">
+        <div class="risk-scale__step" data-risk-step="low">
+          <span>Low</span>
+          <span class="risk-scale__track"><i></i></span>
+        </div>
+        <div class="risk-scale__step" data-risk-step="medium">
+          <span>Medium</span>
+          <span class="risk-scale__track"><i></i></span>
+        </div>
+        <div class="risk-scale__step" data-risk-step="high">
+          <span>High</span>
+          <span class="risk-scale__track"><i></i></span>
+        </div>
+      </div>
+    </div>
+
+    <p class="analysis-stale-note" data-stale-note hidden>
+      <i data-lucide="pencil-line" aria-hidden="true"></i>
+      <span>You edited the message. Select Analyze message again to refresh this result.</span>
+    </p>
+
+    <div class="report-grid analysis-result-grid">
+      <div class="report-column">
+        <section class="report-panel" aria-labelledby="ai-clues-title">
+          <p class="panel-kicker">Suspicious phrases and patterns</p>
+          <h3 class="report-panel__title" id="ai-clues-title" data-clues-title></h3>
+          <div class="clue-review" data-clue-list></div>
+          <div class="analysis-empty" data-clue-empty hidden>
+            <span class="analysis-empty__icon" aria-hidden="true"><i data-lucide="scan-search"></i></span>
+            <p data-clue-empty-text></p>
+          </div>
+        </section>
+
+        <section class="report-panel" aria-labelledby="ai-reasoning-title">
+          <p class="panel-kicker">Beginner-friendly reasoning</p>
+          <h3 class="report-panel__title" id="ai-reasoning-title">Why this message got this risk level</h3>
+          <div class="lesson-callout">
+            <span class="lesson-callout__icon" aria-hidden="true"><i data-lucide="lightbulb"></i></span>
+            <p data-reasoning-text></p>
+          </div>
+        </section>
+
+        <section class="report-panel" aria-labelledby="ai-steps-title">
+          <p class="panel-kicker">Safe next steps</p>
+          <h3 class="report-panel__title" id="ai-steps-title">What to do now</h3>
+          <ol class="next-steps-list" data-next-steps></ol>
+        </section>
+      </div>
+
+      <aside class="report-column report-column--aside">
+        <section class="report-panel risk-meaning" data-risk-meaning data-risk-theme="low">
+          <p class="panel-kicker">What this means</p>
+          <div class="risk-meaning__row">
+            <span class="risk-badge" data-risk-badge-aside></span>
+          </div>
+          <p class="report-copy" data-risk-meaning-text></p>
+        </section>
+
+        <section class="report-panel" aria-labelledby="disclaimer-title">
+          <p class="panel-kicker">Important</p>
+          <h3 class="report-panel__title" id="disclaimer-title">A second opinion, not a guarantee</h3>
+          <p class="report-copy" data-result-disclaimer>{{ disclaimer }}</p>
+        </section>
+
+        <div class="report-actions">
+          <button class="button button--secondary" type="button" data-reset-analysis>
+            <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+            Check another message
+          </button>
+          <a class="button button--secondary" href="{{ url_for('dashboard') }}#missions">
+            <i data-lucide="layout-dashboard" aria-hidden="true"></i>
+            Practice a full case
+          </a>
+        </div>
+      </aside>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/analysis.js') }}" defer></script>
+{% endblock %}

@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block title %}Scam Detective SG · Think Before You Click{% endblock %}
+
+{% block nav %}
+<a class="site-nav__link" href="#how-it-works">How it works</a>
+<a class="site-nav__link" href="#case-preview">Case preview</a>
+<a class="site-nav__link" href="{{ url_for('dashboard') }}">Dashboard</a>
+<a class="site-nav__link" href="{{ url_for('progress') }}">Progress</a>
+<a class="site-nav__link" href="{{ url_for('analysis') }}">AI Analysis</a>
+{% endblock %}
+
+{% block header_actions %}
+<a class="button button--small button--primary" href="{{ url_for('dashboard') }}">
+  Start Investigation
+  <i data-lucide="arrow-right" aria-hidden="true"></i>
+</a>
+{% endblock %}
+
+{% block content %}
+<section class="landing-hero" aria-labelledby="hero-title">
+  <div class="landing-hero__copy">
+    <p class="eyebrow eyebrow--pill">
+      <span class="eyebrow__dot" aria-hidden="true"></span>
+      Built for Singapore&rsquo;s fight against scams
+    </p>
+    <h1 id="hero-title">Think Before<br><span class="text-cyan">You Click.</span></h1>
+    <p class="landing-hero__lead">
+      Step into the shoes of a cybercrime investigator. Examine realistic scam messages,
+      spot the red flags, and learn what to do before you tap, reply, or pay.
+    </p>
+
+    <div class="landing-hero__actions">
+      <a class="button button--primary button--large" href="{{ url_for('dashboard') }}">
+        Start Investigation
+        <i data-lucide="arrow-right" aria-hidden="true"></i>
+      </a>
+      <a class="button button--secondary button--large" href="#case-preview">
+        Preview a case
+        <i data-lucide="scan-search" aria-hidden="true"></i>
+      </a>
+    </div>
+
+    <ul class="hero-meta" aria-label="Platform highlights">
+      <li><i data-lucide="file-search" aria-hidden="true"></i> Realistic case files</li>
+      <li><i data-lucide="layers" aria-hidden="true"></i> 3 difficulty levels</li>
+      <li><i data-lucide="sparkles" aria-hidden="true"></i> AI scam analysis</li>
+    </ul>
+  </div>
+
+  <div class="hero-preview" id="case-preview" aria-labelledby="preview-title">
+    <div class="preview-window">
+      <div class="preview-window__bar">
+        <span class="preview-window__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="preview-window__label">
+          <i data-lucide="message-square" aria-hidden="true"></i>
+          Incoming SMS &middot; Unknown sender
+        </span>
+        <span class="preview-window__status">Simulated</span>
+      </div>
+
+      <div class="preview-window__body">
+        <div class="preview-case-label">
+          <span id="preview-title">Case preview &middot; Parcel delivery</span>
+          <span>Tap a highlighted clue</span>
+        </div>
+
+        <div class="sms-bubble">
+          <p>
+            SWIFTPARCEL: Your parcel could not be delivered. Pay the
+            <button type="button" class="clue-mark is-active" data-clue="fee" aria-pressed="true">$2.99 redelivery fee</button>
+            within
+            <button type="button" class="clue-mark" data-clue="urgency" aria-pressed="false">12 hours</button>
+            or it will be returned:
+          </p>
+          <p>
+            <button type="button" class="clue-mark" data-clue="link" aria-pressed="false">swiftparcel-sg.example/pay</button>
+          </p>
+          <span class="sms-bubble__time">Now</span>
+        </div>
+
+        <div class="clue-tabs" role="group" aria-label="Preview suspicious clues">
+          <button type="button" class="clue-chip is-active" data-clue="fee" aria-pressed="true">
+            <i data-lucide="circle-dollar-sign" aria-hidden="true"></i>
+            Unexpected fee
+          </button>
+          <button type="button" class="clue-chip" data-clue="urgency" aria-pressed="false">
+            <i data-lucide="timer" aria-hidden="true"></i>
+            12-hour deadline
+          </button>
+          <button type="button" class="clue-chip" data-clue="link" aria-pressed="false">
+            <i data-lucide="link-2" aria-hidden="true"></i>
+            Look-alike link
+          </button>
+        </div>
+
+        <div class="clue-explainer" data-clue-panel="fee">
+          <span class="clue-explainer__icon" aria-hidden="true">
+            <i data-lucide="flag"></i>
+          </span>
+          <div>
+            <strong>An unexpected fee</strong>
+            <p>A real courier would not spring a small payment on you through a text link. Small amounts are used to make handing over card details feel low-risk.</p>
+          </div>
+        </div>
+
+        <div class="clue-explainer" data-clue-panel="urgency" hidden>
+          <span class="clue-explainer__icon" aria-hidden="true">
+            <i data-lucide="flag"></i>
+          </span>
+          <div>
+            <strong>A countdown that pressures you</strong>
+            <p>Scammers add tight deadlines so you act before you think. A real delivery notice would not threaten to return your parcel within hours over an unpaid fee.</p>
+          </div>
+        </div>
+
+        <div class="clue-explainer" data-clue-panel="link" hidden>
+          <span class="clue-explainer__icon" aria-hidden="true">
+            <i data-lucide="flag"></i>
+          </span>
+          <div>
+            <strong>A look-alike web address</strong>
+            <p>The address uses a made-up domain and does not match an official courier app. Never tap the link &mdash; open the courier&rsquo;s official app instead.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="hero-preview__caption">
+      <i data-lucide="shield-check" aria-hidden="true"></i>
+      Fictional case for training. Never open links from suspicious messages.
+    </p>
+  </div>
+</section>
+
+<section class="features-section" id="how-it-works" aria-labelledby="features-title">
+  <div class="section-heading">
+    <p class="eyebrow">How it works</p>
+    <h2 id="features-title">Train like an investigator,<br><span class="text-soft">not a test-taker.</span></h2>
+    <p class="section-lead">
+      Every case puts you inside a realistic scam attempt. Read the evidence, build your case,
+      and learn from a clear debrief.
+    </p>
+  </div>
+
+  <div class="feature-grid">
+    <article class="feature-card">
+      <div class="feature-card__top">
+        <span class="feature-card__number">01</span>
+        <span class="feature-card__icon" aria-hidden="true"><i data-lucide="search"></i></span>
+      </div>
+      <h3>Investigate</h3>
+      <p>Read realistic SMS threads, emails, websites, and chats built around scam patterns reported in Singapore.</p>
+      <span class="feature-card__tag">Evidence first</span>
+    </article>
+
+    <article class="feature-card">
+      <div class="feature-card__top">
+        <span class="feature-card__number">02</span>
+        <span class="feature-card__icon" aria-hidden="true"><i data-lucide="scan-search"></i></span>
+      </div>
+      <h3>Detect</h3>
+      <p>Flag suspicious links, urgent language, and requests for personal details. Build your case clue by clue.</p>
+      <span class="feature-card__tag">Clue by clue</span>
+    </article>
+
+    <article class="feature-card">
+      <div class="feature-card__top">
+        <span class="feature-card__number">03</span>
+        <span class="feature-card__icon" aria-hidden="true"><i data-lucide="graduation-cap"></i></span>
+      </div>
+      <h3>Learn</h3>
+      <p>Get a clear verdict, a breakdown of every red flag, and practical steps to protect yourself in real life.</p>
+      <span class="feature-card__tag">Debrief every case</span>
+    </article>
+  </div>
+</section>
+
+<section class="landing-cta" aria-labelledby="cta-title">
+  <div class="landing-cta__copy">
+    <p class="eyebrow">Your first case is waiting</p>
+    <h2 id="cta-title">Scammers rely on speed.<br><span class="text-cyan">Train yourself to slow down.</span></h2>
+    <p>Start with beginner cases, then work your way up to expert-level investigations.</p>
+  </div>
+  <div class="landing-cta__actions">
+    <a class="button button--primary button--large" href="{{ url_for('dashboard') }}">
+      Start Investigation
+      <i data-lucide="arrow-right" aria-hidden="true"></i>
+    </a>
+    <a class="button button--secondary button--large" href="{{ url_for('analysis') }}">
+      <i data-lucide="sparkles" aria-hidden="true"></i>
+      Check a message with AI
+    </a>
+    <span class="landing-cta__note">No sign-up needed</span>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/landing.js') }}" defer></script>
+{% endblock %}

@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+
+{% block title %}Investigation Hub · Scam Detective SG{% endblock %}
+
+{% block nav %}
+<a class="site-nav__link" href="{{ url_for('index') }}">Home</a>
+<a class="site-nav__link is-active" href="{{ url_for('dashboard') }}" aria-current="page">Dashboard</a>
+<a class="site-nav__link" href="{{ url_for('progress') }}">Progress</a>
+<a class="site-nav__link" href="{{ url_for('analysis') }}">AI Analysis</a>
+{% endblock %}
+
+{% block header_actions %}
+<span class="header-rank">
+  <i data-lucide="shield" aria-hidden="true"></i>
+  <span data-header-rank>Level {{ player.level }} &middot; {{ player.rank }}</span>
+</span>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+  <section class="dashboard-intro" aria-labelledby="dashboard-title">
+    <div>
+      <p class="eyebrow">Investigation hub</p>
+      <h1 id="dashboard-title">Welcome back, <span class="text-cyan">Detective.</span></h1>
+      <p class="dashboard-intro__lead">
+        Review your case record, choose a difficulty, and pick the next scam you want to learn to spot.
+      </p>
+    </div>
+    <div class="dashboard-intro__actions">
+      <a class="button button--secondary" href="{{ url_for('progress') }}">
+        <i data-lucide="trophy" aria-hidden="true"></i>
+        View progress
+      </a>
+      <a class="button button--secondary" href="#missions">
+        <i data-lucide="folder-search" aria-hidden="true"></i>
+        Browse missions
+      </a>
+    </div>
+  </section>
+
+  <section class="stats-grid" aria-label="Investigator record">
+    <article class="stat-card stat-card--level">
+      <div class="stat-card__top">
+        <span class="stat-card__icon" aria-hidden="true"><i data-lucide="shield"></i></span>
+        <span class="stat-card__label">Player level</span>
+      </div>
+      <div class="stat-card__value-row">
+        <strong class="stat-card__value" data-player-level>{{ "%02d"|format(player.level) }}</strong>
+        <span class="stat-card__rank" data-player-rank>{{ player.rank }}</span>
+      </div>
+      <div
+        class="level-progress"
+        role="progressbar"
+        aria-label="Progress to next level"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="{{ player.level_progress }}"
+        data-level-progress
+      >
+        <span style="width: {{ player.level_progress }}%" data-level-fill></span>
+      </div>
+      <p class="stat-card__hint" data-level-hint>Complete cases to earn your next promotion</p>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-card__top">
+        <span class="stat-card__icon" aria-hidden="true"><i data-lucide="star"></i></span>
+        <span class="stat-card__label">Total points</span>
+      </div>
+      <div class="stat-card__value-row">
+        <strong class="stat-card__value" data-player-points>{{ player.points }}</strong>
+        <span class="stat-card__unit">pts</span>
+      </div>
+      <p class="stat-card__hint">Investigation points earned</p>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-card__top">
+        <span class="stat-card__icon" aria-hidden="true"><i data-lucide="circle-check"></i></span>
+        <span class="stat-card__label">Cases completed</span>
+      </div>
+      <div class="stat-card__value-row">
+        <strong class="stat-card__value" data-cases-completed>{{ player.cases_completed }}</strong>
+        <span class="stat-card__unit">/ {{ scenarios|length }}</span>
+      </div>
+      <p class="stat-card__hint">Case files closed so far</p>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-card__top">
+        <span class="stat-card__icon" aria-hidden="true"><i data-lucide="target"></i></span>
+        <span class="stat-card__label">Accuracy</span>
+      </div>
+      <div class="stat-card__value-row">
+        <strong class="stat-card__value" data-player-accuracy>{{ player.accuracy }}%</strong>
+      </div>
+      <p class="stat-card__hint">Correct verdicts across all cases</p>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-card__top">
+        <span class="stat-card__icon" aria-hidden="true"><i data-lucide="flame"></i></span>
+        <span class="stat-card__label">Current streak</span>
+      </div>
+      <div class="stat-card__value-row">
+        <strong class="stat-card__value" data-player-streak>{{ player.streak }}</strong>
+        <span class="stat-card__unit" data-streak-unit>{{ "case" if player.streak == 1 else "cases" }}</span>
+      </div>
+      <p class="stat-card__hint">Correct verdicts in a row</p>
+    </article>
+  </section>
+
+  <section class="ai-callout" aria-labelledby="ai-callout-title">
+    <span class="ai-callout__icon" aria-hidden="true"><i data-lucide="sparkles"></i></span>
+    <div class="ai-callout__copy">
+      <h2 id="ai-callout-title">Got a suspicious message in real life?</h2>
+      <p>Paste it into AI Scam Analysis and Qwen will flag risky phrases, explain them simply, and suggest safe next steps.</p>
+    </div>
+    <a class="button button--secondary" href="{{ url_for('analysis') }}">
+      <i data-lucide="scan-search" aria-hidden="true"></i>
+      Try AI Scam Analysis
+    </a>
+  </section>
+
+  <section class="missions-section" id="missions" aria-labelledby="missions-title">
+    <div class="missions-header">
+      <div>
+        <p class="eyebrow">Case files</p>
+        <h2 id="missions-title">Available investigations</h2>
+        <p class="section-lead">Start with the basics or jump straight into an expert-level case.</p>
+      </div>
+
+      <div class="filter-group" role="group" aria-label="Filter missions by difficulty">
+        <button class="filter-button is-active" type="button" data-filter="all" aria-pressed="true">
+          All <span>{{ scenarios|length }}</span>
+        </button>
+        {% for level in difficulty_levels %}
+        <button class="filter-button" type="button" data-filter="{{ level }}" aria-pressed="false">
+          {{ level|capitalize }} <span>{{ difficulty_counts[level] }}</span>
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="mission-grid" data-mission-grid>
+      {% for scenario in scenarios %}
+      <article
+        class="mission-card"
+        data-mission-card
+        data-scenario-id="{{ scenario.id }}"
+        data-difficulty="{{ scenario.difficulty }}"
+        style="--card-index: {{ loop.index0 }}"
+      >
+        <div class="mission-card__header">
+          <span class="mission-card__icon" aria-hidden="true">
+            <i data-lucide="{{ scenario.icon }}"></i>
+          </span>
+          <span class="difficulty-badge difficulty-badge--{{ scenario.difficulty }}">{{ scenario.difficulty_label }}</span>
+        </div>
+
+        <div class="mission-card__main">
+          <p class="mission-card__category">{{ scenario.category }} &middot; {{ scenario.channel }}</p>
+          <h3 class="mission-card__title">{{ scenario.title }}</h3>
+          <p class="mission-card__summary">{{ scenario.summary }}</p>
+        </div>
+
+        <div class="mission-card__footer">
+          <div class="mission-card__meta">
+            <span><i data-lucide="clock" aria-hidden="true"></i>{{ scenario.estimated_minutes }} min</span>
+            <span><i data-lucide="{{ scenario.channel_icon }}" aria-hidden="true"></i>{{ scenario.channel }}</span>
+            <span class="mission-card__status" data-mission-status="{{ scenario.id }}" hidden></span>
+          </div>
+
+          <a class="mission-card__start" href="{{ url_for('investigation', scenario_id=scenario.id) }}">
+            <span>Start investigation</span>
+            <i data-lucide="arrow-right" aria-hidden="true"></i>
+          </a>
+
+          <details class="mission-brief">
+            <summary>
+              <span>View mission briefing</span>
+              <i data-lucide="chevron-down" aria-hidden="true"></i>
+            </summary>
+            <div class="mission-brief__body">
+              <p>{{ scenario.briefing }}</p>
+              <span class="mission-brief__label">Watch for</span>
+              <ul class="focus-list">
+                {% for item in scenario.focus %}
+                <li>{{ item }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+          </details>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+
+    <div class="empty-state" data-mission-empty hidden>
+      <i data-lucide="folder-search" aria-hidden="true"></i>
+      <h3>No cases at this level yet</h3>
+      <p>Try another difficulty to keep your investigation moving.</p>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="application/json" id="progress-catalog">{{ progress_catalog|tojson }}</script>
+<script src="{{ url_for('static', filename='js/progress.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+{% endblock %}

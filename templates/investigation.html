@@ -1,0 +1,365 @@
+{% extends "base.html" %}
+
+{% block title %}{{ scenario.title }} · Scam Detective SG{% endblock %}
+
+{% block nav %}
+<a class="site-nav__link" href="{{ url_for('index') }}">Home</a>
+<a class="site-nav__link is-active" href="{{ url_for('dashboard') }}">Dashboard</a>
+<a class="site-nav__link" href="{{ url_for('progress') }}">Progress</a>
+<a class="site-nav__link" href="{{ url_for('analysis') }}">AI Analysis</a>
+{% endblock %}
+
+{% block header_actions %}
+<span class="header-rank">
+  <i data-lucide="file-search" aria-hidden="true"></i>
+  Case in progress
+</span>
+{% endblock %}
+
+{% macro segments(items) -%}
+  {%- for item in items -%}
+    <button type="button" class="evidence-segment" data-segment-id="{{ item.id }}" aria-pressed="false">{{ item.text }}</button>
+    {%- if not loop.last %} {% endif -%}
+  {%- endfor -%}
+{%- endmacro %}
+
+{% block content %}
+<div
+  class="investigation-page"
+  data-investigation
+  data-scenario-id="{{ scenario.id }}"
+  data-scenario-title="{{ scenario.title }}"
+  data-scenario-difficulty="{{ scenario.difficulty }}"
+  data-scenario-category="{{ scenario.category }}"
+  data-scenario-channel="{{ scenario.channel }}"
+  data-submit-url="{{ url_for('api_submit_investigation', scenario_id=scenario.id) }}"
+>
+  <header class="case-header">
+    <a class="case-back-link" href="{{ url_for('dashboard') }}#missions">
+      <i data-lucide="arrow-left" aria-hidden="true"></i>
+      Back to dashboard
+    </a>
+    <div class="case-header__row">
+      <div>
+        <p class="eyebrow">{{ scenario.category }} &middot; Case investigation</p>
+        <h1>{{ scenario.title }}</h1>
+      </div>
+      <div class="case-header__tags" aria-label="Case details">
+        <span class="difficulty-badge difficulty-badge--{{ scenario.difficulty }}">{{ scenario.difficulty_label }}</span>
+        <span class="case-tag">
+          <i data-lucide="{{ scenario.channel_icon }}" aria-hidden="true"></i>
+          {{ scenario.channel }}
+        </span>
+        <span class="case-tag">
+          <i data-lucide="clock" aria-hidden="true"></i>
+          {{ scenario.estimated_minutes }} min
+        </span>
+      </div>
+    </div>
+    <p class="case-header__summary">{{ scenario.summary }}</p>
+  </header>
+
+  <div class="case-layout" data-workspace>
+    <section class="case-panel evidence-panel" aria-labelledby="evidence-title">
+      <div class="evidence-head">
+        <p class="panel-step"><span class="panel-step__number">1</span> Examine the evidence</p>
+        <h2 id="evidence-title">Read every detail before you judge.</h2>
+        <p class="panel-hint">
+          Check the sender, the wording, the links, and what the message wants you to do.
+          Every name, number, and address in this case is fictional.
+        </p>
+      </div>
+
+      <div class="evidence-window">
+        <div class="evidence-window__top">
+          <div class="evidence-window__identity">
+            <span class="evidence-window__avatar" aria-hidden="true">
+              <i data-lucide="{{ scenario.channel_icon }}"></i>
+            </span>
+            <div class="evidence-window__meta">
+              <strong>{{ scenario.evidence.title }}</strong>
+              <span>{{ scenario.evidence.subtitle }}</span>
+            </div>
+          </div>
+          <span class="evidence-window__badge">Simulated {{ scenario.channel }}</span>
+        </div>
+
+        <div class="evidence-surface evidence-surface--{{ scenario.channel|lower }}">
+          {% for block in scenario.evidence.blocks %}
+            {% if block.type == "sms" %}
+            <div class="sms-block">
+              <div class="sms-bubble sms-bubble--evidence">{{ segments(block.segments) }}</div>
+              {% if block.time %}<span class="sms-time">{{ block.time }}</span>{% endif %}
+            </div>
+            {% elif block.type == "email-meta" %}
+            <div class="email-meta-row">
+              <span class="email-meta-label">{{ block.label }}</span>
+              <span class="email-meta-value">{{ segments(block.segments) }}</span>
+            </div>
+            {% elif block.type == "email-heading" %}
+            <h3 class="email-heading">{{ segments(block.segments) }}</h3>
+            {% elif block.type == "email-paragraph" %}
+            <p class="email-paragraph">{{ segments(block.segments) }}</p>
+            {% elif block.type == "email-link" %}
+            <div class="email-link-block">{{ segments(block.segments) }}</div>
+            {% elif block.type == "email-signoff" %}
+            <p class="email-signoff">{{ segments(block.segments) }}</p>
+            {% elif block.type == "chat-divider" %}
+            <div class="chat-divider">{{ segments(block.segments) }}</div>
+            {% elif block.type == "chat" %}
+            <div class="chat-row{% if block.side == 'out' %} chat-row--out{% endif %}">
+              {% if block.side != "out" %}
+              <span class="chat-avatar" aria-hidden="true">{{ block.avatar or block.author[:1] }}</span>
+              {% endif %}
+              <div class="chat-content">
+                <div class="chat-meta">
+                  <span>{{ block.author }}</span>
+                  {% if block.time %}<span>{{ block.time }}</span>{% endif %}
+                </div>
+                <div class="chat-bubble">{{ segments(block.segments) }}</div>
+              </div>
+            </div>
+            {% elif block.type == "website-urlbar" %}
+            <div class="web-urlbar">
+              <span class="web-urlbar__lock" aria-hidden="true"><i data-lucide="lock"></i></span>
+              <span class="web-urlbar__address">{{ segments(block.segments) }}</span>
+            </div>
+            {% elif block.type == "website-nav" %}
+            <div class="web-nav">{{ segments(block.segments) }}</div>
+            {% elif block.type == "website-hero" %}
+            <div class="web-hero">{{ segments(block.segments) }}</div>
+            {% elif block.type == "website-subhead" %}
+            <p class="web-subhead">{{ segments(block.segments) }}</p>
+            {% elif block.type == "website-offer" %}
+            <div class="web-offer">{{ segments(block.segments) }}</div>
+            {% elif block.type == "website-notice" %}
+            <div class="web-notice">{{ segments(block.segments) }}</div>
+            {% elif block.type == "website-review" %}
+            <div class="web-review">{{ segments(block.segments) }}</div>
+            {% elif block.type == "website-footer" %}
+            <div class="web-footer">{{ segments(block.segments) }}</div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="evidence-substep">
+        <div>
+          <h3 class="substep-title">
+            <span class="panel-step__number">2</span>
+            Flag suspicious clues
+          </h3>
+          <p class="panel-hint">
+            Click any word or detail that looks like a red flag. It is fine to flag nothing
+            if the message holds up.
+          </p>
+        </div>
+        <span class="selection-summary" data-selection-summary aria-live="polite">0 selected</span>
+      </div>
+
+      <div class="selection-tray" data-selection-tray>
+        <div class="selection-tray__top">
+          <span class="selection-tray__label">Your flagged details</span>
+          <button class="clear-selection" type="button" data-clear-selection disabled>Clear all</button>
+        </div>
+        <p class="selection-tray__empty" data-selection-empty>
+          Nothing flagged yet. Select the parts that feel wrong.
+        </p>
+        <div class="selection-chips" data-selection-chips hidden></div>
+      </div>
+    </section>
+
+    <aside class="case-panel decision-panel" aria-labelledby="decision-title">
+      <div class="decision-head">
+        <p class="panel-step"><span class="panel-step__number">3</span> Make your call</p>
+        <h2 id="decision-title">What is this message?</h2>
+        <p class="panel-hint">Choose the verdict that best fits the evidence.</p>
+      </div>
+
+      <form id="investigation-form" novalidate>
+        <fieldset class="decision-fieldset">
+          <legend class="sr-only">Choose your verdict</legend>
+          <div class="decision-options">
+            <label class="decision-option decision-option--scam">
+              <input class="decision-option__input" type="radio" name="decision" value="scam">
+              <span class="decision-option__icon" aria-hidden="true"><i data-lucide="shield-alert"></i></span>
+              <span class="decision-option__copy">
+                <strong>Scam</strong>
+                <small>This message is trying to trick me.</small>
+              </span>
+              <span class="decision-option__radio" aria-hidden="true"></span>
+            </label>
+
+            <label class="decision-option decision-option--legitimate">
+              <input class="decision-option__input" type="radio" name="decision" value="legitimate">
+              <span class="decision-option__icon" aria-hidden="true"><i data-lucide="shield-check"></i></span>
+              <span class="decision-option__copy">
+                <strong>Legitimate</strong>
+                <small>This message is genuine and holds up to checks.</small>
+              </span>
+              <span class="decision-option__radio" aria-hidden="true"></span>
+            </label>
+
+            <label class="decision-option decision-option--unsure">
+              <input class="decision-option__input" type="radio" name="decision" value="unsure">
+              <span class="decision-option__icon" aria-hidden="true"><i data-lucide="circle-help"></i></span>
+              <span class="decision-option__copy">
+                <strong>Unsure</strong>
+                <small>I cannot tell yet and would verify first.</small>
+              </span>
+              <span class="decision-option__radio" aria-hidden="true"></span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="reasoning-field">
+          <p class="panel-step"><span class="panel-step__number">4</span> Explain your reasoning</p>
+          <label class="field-label" for="reasoning-input">Why did you make this call?</label>
+          <span class="field-hint" id="reasoning-hint">
+            Name at least one clue or trust signal you noticed.
+          </span>
+          <textarea
+            class="reasoning-input"
+            id="reasoning-input"
+            name="reasoning"
+            rows="4"
+            maxlength="800"
+            placeholder="Example: The message asks me to..."
+            aria-describedby="reasoning-hint reasoning-count"
+            data-reasoning-input
+          ></textarea>
+          <div class="field-meta">
+            <span>Scored on detail and relevance</span>
+            <span id="reasoning-count" data-reasoning-count>0 / 800</span>
+          </div>
+        </div>
+
+        <div class="form-error" data-form-error role="alert" hidden></div>
+
+        <button class="button button--primary submit-button" type="submit" data-submit-button disabled>
+          <span class="button__spinner" aria-hidden="true"></span>
+          <span class="button__label" data-submit-label>Submit investigation</span>
+          <i data-lucide="arrow-right" class="button__icon" aria-hidden="true"></i>
+        </button>
+        <p class="submit-hint" data-submit-hint>
+          Choose a verdict and explain your reasoning to submit.
+        </p>
+      </form>
+    </aside>
+  </div>
+
+  <section
+    class="report"
+    id="investigation-report"
+    data-report
+    hidden
+    tabindex="-1"
+    aria-labelledby="report-headline"
+  >
+    <div class="report-banner">
+      <div class="report-banner__copy">
+        <p class="panel-step"><span class="panel-step__number">5</span> Investigation report</p>
+        <div class="report-tags">
+          <span class="report-outcome" data-report-outcome></span>
+          <span class="report-rating" data-report-rating></span>
+        </div>
+        <h2 id="report-headline" data-report-headline>Case closed.</h2>
+        <p class="report-subline" data-report-subline></p>
+      </div>
+      <div class="score-ring" data-score-ring role="img" aria-label="Investigation score">
+        <div class="score-ring__inner">
+          <strong data-report-score>0</strong>
+          <span data-report-max>/ 120</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="report-grid">
+      <div class="report-column">
+        <section class="report-panel" aria-labelledby="verdict-panel-title">
+          <p class="panel-kicker">Correct answer</p>
+          <div class="verdict-line">
+            <h3 class="report-panel__title" id="verdict-panel-title" data-correct-verdict>Scam</h3>
+            <span class="verdict-player" data-player-verdict></span>
+          </div>
+          <p class="report-copy" data-verdict-summary></p>
+        </section>
+
+        <section class="report-panel" aria-labelledby="clues-panel-title">
+          <p class="panel-kicker" data-clues-kicker>Clue review</p>
+          <h3 class="report-panel__title" id="clues-panel-title" data-clues-title></h3>
+          <div class="clue-review" data-clue-review></div>
+          <p class="report-note" data-clue-note hidden></p>
+        </section>
+
+        <section class="report-panel" data-danger-panel aria-labelledby="danger-panel-title">
+          <p class="panel-kicker">Why it matters</p>
+          <h3 class="report-panel__title" id="danger-panel-title">Why this message is dangerous</h3>
+          <p class="report-copy" data-danger-text></p>
+        </section>
+
+        <section class="report-panel" aria-labelledby="steps-panel-title">
+          <p class="panel-kicker">Real-life playbook</p>
+          <h3 class="report-panel__title" id="steps-panel-title">What you should do in real life</h3>
+          <ol class="next-steps-list" data-next-steps></ol>
+        </section>
+
+        <section class="report-panel" aria-labelledby="lesson-panel-title">
+          <p class="panel-kicker">Cybersecurity lesson</p>
+          <h3 class="report-panel__title" id="lesson-panel-title">Take this lesson with you</h3>
+          <div class="lesson-callout">
+            <span class="lesson-callout__icon" aria-hidden="true"><i data-lucide="lightbulb"></i></span>
+            <p data-lesson-text></p>
+          </div>
+        </section>
+      </div>
+
+      <aside class="report-column report-column--aside">
+        <section class="report-panel" aria-labelledby="breakdown-title">
+          <p class="panel-kicker">Score breakdown</p>
+          <h3 class="report-panel__title" id="breakdown-title">How you earned your points</h3>
+          <div class="breakdown-list" data-score-breakdown></div>
+        </section>
+
+        <section class="report-panel" aria-labelledby="reasoning-panel-title">
+          <p class="panel-kicker">Your reasoning</p>
+          <h3 class="report-panel__title" id="reasoning-panel-title" data-reasoning-note>Reasoning feedback</h3>
+          <p class="report-copy" data-reasoning-feedback></p>
+          <div class="keyword-summary" data-reasoning-keywords></div>
+        </section>
+
+        <section class="report-panel progress-update" data-progress-update hidden aria-labelledby="progress-update-title">
+          <p class="panel-kicker">Your record</p>
+          <h3 class="report-panel__title" id="progress-update-title" data-progress-update-title>Progress saved</h3>
+          <p class="report-copy" data-progress-update-copy></p>
+          <ul class="badge-unlock-list" data-new-badges hidden></ul>
+          <a class="progress-update__link" href="{{ url_for('progress') }}">
+            <span>View progress &amp; badges</span>
+            <i data-lucide="arrow-right" aria-hidden="true"></i>
+          </a>
+        </section>
+
+        <div class="report-actions">
+          <a
+            class="button button--primary"
+            href="{{ url_for('investigation', scenario_id=next_case.id) if next_case else url_for('dashboard') }}"
+          >
+            <span>{% if next_case %}Next case: {{ next_case.title }}{% else %}Back to dashboard{% endif %}</span>
+            <i data-lucide="arrow-right" aria-hidden="true"></i>
+          </a>
+          <a class="button button--secondary" href="{{ url_for('dashboard') }}#missions">
+            <i data-lucide="layout-dashboard" aria-hidden="true"></i>
+            Back to dashboard
+          </a>
+        </div>
+      </aside>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="application/json" id="progress-catalog">{{ progress_catalog|tojson }}</script>
+<script src="{{ url_for('static', filename='js/progress.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/investigation.js') }}" defer></script>
+{% endblock %}

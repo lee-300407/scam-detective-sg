@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block title %}Progress &amp; Achievements · Scam Detective SG{% endblock %}
+
+{% block nav %}
+<a class="site-nav__link" href="{{ url_for('index') }}">Home</a>
+<a class="site-nav__link" href="{{ url_for('dashboard') }}">Dashboard</a>
+<a class="site-nav__link is-active" href="{{ url_for('progress') }}" aria-current="page">Progress</a>
+<a class="site-nav__link" href="{{ url_for('analysis') }}">AI Analysis</a>
+{% endblock %}
+
+{% block header_actions %}
+<span class="header-rank">
+  <i data-lucide="shield" aria-hidden="true"></i>
+  <span data-header-rank>Level 1 &middot; Rookie Investigator</span>
+</span>
+{% endblock %}
+
+{% block content %}
+<div
+  class="progress-page"
+  data-progress-page
+  data-investigation-url="{{ url_for('investigation', scenario_id='__SCENARIO__') }}"
+>
+  <header class="case-header">
+    <a class="case-back-link" href="{{ url_for('dashboard') }}">
+      <i data-lucide="arrow-left" aria-hidden="true"></i>
+      Back to dashboard
+    </a>
+    <div class="case-header__row">
+      <div>
+        <p class="eyebrow">Progress &middot; Achievements</p>
+        <h1>Your investigation <span class="text-cyan">record.</span></h1>
+      </div>
+      <div class="case-header__tags" aria-label="About this page">
+        <span class="case-tag">
+          <i data-lucide="history" aria-hidden="true"></i>
+          Saved in this browser
+        </span>
+        <span class="case-tag">
+          <i data-lucide="trophy" aria-hidden="true"></i>
+          <span data-badge-tag>0 of 6 badges</span>
+        </span>
+      </div>
+    </div>
+    <p class="case-header__summary">
+      Every closed case is saved locally in this browser. Track your points, accuracy, rank,
+      and badges here &mdash; progress is not uploaded to a server.
+    </p>
+  </header>
+
+  <section class="stats-grid" aria-label="Progress summary">
+    <article class="stat-card stat-card--level">
+      <div class="stat-card__top">
+        <span class="stat-card__icon" aria-hidden="true"><i data-lucide="shield"></i></span>
+        <span class="stat-card__label">Current level</span>
+      </div>
+      <div class="stat-card__value-row">
+        <strong class="stat-card__value" data-progress-level>01</strong>
+        <span class="stat-card__rank" data-progress-rank>Rookie Investigator</span>
+      </div>
+      <div
+        class="level-progress"
+        role="progressbar"
+        aria-label="Progress to next level"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="0"
+        data-progress-level-bar
+      >
+        <span style="width: 0%" data-progress-level-fill></span>
+      </div>
+      <p class="stat-card__hint" data-progress-level-hint>Close cases to earn investigation points</p>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-card__top">
+        <span class="stat-card__icon" aria-hidden="true"><i data-lucide="star"></i></span>
+        <span class="stat-card__label">Total points</span>
+      </div>
+      <div class="stat-card__value-row">
+        <strong class="stat-card__value" data-progress-points>0</strong>
+        <span class="stat-card__unit">pts</span>
+      </div>
+      <p class="stat-card__hint">Best score across each closed case</p>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-card__top">
+        <span class="stat-card__icon" aria-hidden="true"><i data-lucide="circle-check"></i></span>
+        <span class="stat-card__label">Cases completed</span>
+      </div>
+      <div class="stat-card__value-row">
+        <strong class="stat-card__value" data-progress-cases>0</strong>
+        <span class="stat-card__unit">/ {{ scenario_count }}</span>
+      </div>
+      <p class="stat-card__hint">Distinct case files closed</p>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-card__top">
+        <span class="stat-card__icon" aria-hidden="true"><i data-lucide="list-checks"></i></span>
+        <span class="stat-card__label">Correct answers</span>
+      </div>
+      <div class="stat-card__value-row">
+        <strong class="stat-card__value" data-progress-correct>0</strong>
+        <span class="stat-card__unit">/ {{ scenario_count }}</span>
+      </div>
+      <p class="stat-card__hint">Cases solved with the right verdict</p>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-card__top">
+        <span class="stat-card__icon" aria-hidden="true"><i data-lucide="target"></i></span>
+        <span class="stat-card__label">Accuracy</span>
+      </div>
+      <div class="stat-card__value-row">
+        <strong class="stat-card__value"><span data-progress-accuracy>0</span>%</strong>
+      </div>
+      <p class="stat-card__hint">Correct verdicts across closed cases</p>
+    </article>
+  </section>
+
+  <section class="badges-section" aria-labelledby="badges-title">
+    <div class="badges-header">
+      <div>
+        <p class="eyebrow">Achievements</p>
+        <h2 id="badges-title">Badges</h2>
+        <p class="section-lead">Close cases accurately and flag the right clues to unlock each badge.</p>
+      </div>
+      <span class="badge-count" data-badge-count aria-live="polite">0 of 6 earned</span>
+    </div>
+    <div class="badge-grid" data-badge-grid></div>
+  </section>
+
+  <section class="history-section" aria-labelledby="history-title">
+    <div class="history-header">
+      <div>
+        <p class="eyebrow">Case history</p>
+        <h2 id="history-title">Recent investigations</h2>
+        <p class="section-lead">Your latest submissions, newest first. Replay a case to improve your best score.</p>
+      </div>
+    </div>
+    <ol class="history-list" data-history-list hidden></ol>
+    <div class="empty-state" data-history-empty>
+      <i data-lucide="folder-search" aria-hidden="true"></i>
+      <h3>No cases closed yet</h3>
+      <p>Close your first case to start building your record and unlocking badges.</p>
+      <a class="button button--primary" href="{{ url_for('dashboard') }}#missions">
+        Browse case files
+        <i data-lucide="arrow-right" aria-hidden="true"></i>
+      </a>
+    </div>
+  </section>
+
+  <section class="reset-card" aria-labelledby="reset-title">
+    <div class="reset-card__copy">
+      <h2 id="reset-title">Reset local progress</h2>
+      <p>
+        Progress is stored only in this browser. Resetting clears your points, level, badges,
+        and case history on this device.
+      </p>
+    </div>
+    <div class="reset-card__actions">
+      <button class="button button--secondary" type="button" data-reset-progress>
+        <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+        Reset progress
+      </button>
+      <div class="reset-confirm" data-reset-confirm hidden>
+        <p>Reset everything on this device? This cannot be undone.</p>
+        <div class="reset-confirm__buttons">
+          <button class="button button--small button--danger" type="button" data-reset-confirm-yes>
+            Yes, reset everything
+          </button>
+          <button class="button button--small button--secondary" type="button" data-reset-confirm-no>
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+    <p class="reset-status" data-reset-status role="status" aria-live="polite"></p>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="application/json" id="progress-catalog">{{ progress_catalog|tojson }}</script>
+<script src="{{ url_for('static', filename='js/progress.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/progress-page.js') }}" defer></script>
+{% endblock %}

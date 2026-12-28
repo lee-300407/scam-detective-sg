@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} · Scam Detective SG{% endblock %}
+
+{% block content %}
+<section class="error-card" aria-labelledby="error-title">
+  <p class="eyebrow">Error {{ code }}</p>
+  <h1 id="error-title">{{ title }}</h1>
+  <p class="error-card__message">{{ message }}</p>
+  <a class="button button--primary" href="{{ url_for('index') }}">Return to home</a>
+</section>
+{% endblock %}

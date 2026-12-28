@@ -1,0 +1,898 @@
+{
+  "scenarios": [
+    {
+      "id": "parcel-redelivery-sms",
+      "title": "The $2.99 Parcel",
+      "category": "Parcel delivery",
+      "channel": "SMS",
+      "difficulty": "beginner",
+      "estimated_minutes": 4,
+      "icon": "package",
+      "summary": "A short text claims your parcel is on hold and asks for a small redelivery fee before midnight.",
+      "briefing": "An unknown sender says a package could not be delivered. Check the link, the deadline, and the payment request before deciding what to do next.",
+      "focus": ["Look-alike link", "Urgent deadline", "Small payment request"],
+      "evidence": {
+        "title": "Unknown sender",
+        "subtitle": "+65 8••• •••7",
+        "blocks": [
+          {
+            "type": "sms",
+            "time": "11:42 PM",
+            "segments": [
+              { "id": "s1", "text": "SWIFTPARCEL: Your parcel could not be delivered." },
+              { "id": "s2", "text": "Pay the $2.99 redelivery fee" },
+              { "id": "s3", "text": "within 12 hours" },
+              { "id": "s4", "text": "or it will be returned:" },
+              { "id": "s5", "text": "swiftparcel-sg.example/pay" }
+            ]
+          }
+        ]
+      },
+      "verdict": "scam",
+      "clues": [
+        {
+          "id": "unexpected-fee",
+          "segment_id": "s2",
+          "label": "Unexpected payment request",
+          "category": "Payment request",
+          "explanation": "A real courier would not demand a small fee through an SMS link. Scammers use tiny amounts to make handing over card details feel low-risk."
+        },
+        {
+          "id": "urgent-deadline",
+          "segment_id": "s3",
+          "label": "Artificial deadline",
+          "category": "Urgency",
+          "explanation": "A 12-hour countdown pressures you to act before thinking or checking. Legitimate delivery notices usually give normal collection windows."
+        },
+        {
+          "id": "lookalike-link",
+          "segment_id": "s5",
+          "label": "Look-alike link",
+          "category": "Suspicious URL",
+          "explanation": "The address is not an official courier app or website. Tapping it could open a fake payment page built to steal your card details."
+        }
+      ],
+      "reasoning_keywords": [
+        { "label": "unexpected fee", "terms": ["fee", "pay", "payment", "redelivery", "money"] },
+        { "label": "urgency", "terms": ["12 hours", "12-hour", "urgent", "urgency", "deadline", "rush", "pressure", "midnight"] },
+        { "label": "look-alike link", "terms": ["link", "url", "domain", "website", "address"] },
+        { "label": "verify through the official app", "terms": ["official app", "official website", "check the app", "verify", "courier app", "track in the app", "independently"] }
+      ],
+      "report": {
+        "summary": "This is a scam. It uses a courier brand name to rush you into paying a tiny fee through a look-alike link.",
+        "danger": "The link leads to a fake payment page designed to steal your card details and one-time passwords. Even if you do not pay, tapping the link tells scammers your number is active.",
+        "next_steps": [
+          "Do not tap the link or call any number in the message.",
+          "Open the courier's official app or website yourself and check your deliveries.",
+          "If you are expecting a parcel, contact the seller or courier through a channel you already trust.",
+          "If you entered card details, freeze your card and contact your bank immediately."
+        ],
+        "lesson": "A small fee is not the point. The scammers want your card details. Treat unexpected payment links in SMS as hostile until you verify them independently."
+      }
+    },
+    {
+      "id": "parcel-collection-notice",
+      "title": "Collection Point Update",
+      "category": "Parcel delivery",
+      "channel": "SMS",
+      "difficulty": "beginner",
+      "estimated_minutes": 3,
+      "icon": "truck",
+      "summary": "A courier update says your parcel is waiting at a nearby collection point and gives you a reference number.",
+      "briefing": "A delivery update arrives while you are expecting a parcel. Check the sender, the reference details, and whether anything is being requested.",
+      "focus": ["Delivery details", "Payment request", "Verification route"],
+      "evidence": {
+        "title": "SwiftParcel",
+        "subtitle": "Sender ID · 3:05 PM",
+        "blocks": [
+          {
+            "type": "sms",
+            "time": "3:05 PM",
+            "segments": [
+              { "id": "s1", "text": "SwiftParcel: Your parcel SP-4821-7 is ready for collection." },
+              { "id": "s2", "text": "It will be held at Harbourview Collection Point, 18 Marina Lane, until Friday, 8 PM." },
+              { "id": "s3", "text": "Bring this reference number and check the delivery details in the SwiftParcel app." },
+              { "id": "s4", "text": "No payment is required." }
+            ]
+          }
+        ]
+      },
+      "verdict": "legitimate",
+      "clues": [],
+      "reasoning_keywords": [
+        { "label": "no payment requested", "terms": ["no payment", "no fee", "no charge", "free", "does not ask for money", "doesn't ask for money", "no money"] },
+        { "label": "expected parcel or reference number", "terms": ["parcel", "expected", "expecting", "reference", "sp-4821-7", "collection point", "delivery"] },
+        { "label": "verify in the official app", "terms": ["no link", "official app", "swiftparcel app", "the app", "verify", "check the app"] },
+        { "label": "legitimate verdict", "terms": ["legitimate", "genuine", "real", "normal", "safe", "not a scam"] }
+      ],
+      "report": {
+        "summary": "This is legitimate. It is a routine collection notice with a specific reference, a normal collection window, no payment request, and no link.",
+        "legit_signals": [
+          "It matches a parcel you are expecting.",
+          "It gives a specific reference number, collection point, and opening window.",
+          "It asks for no payment, personal details, or link click.",
+          "It points you to the official app if you want to verify."
+        ],
+        "next_steps": [
+          "Still verify inside the SwiftParcel app or the courier's official website before travelling.",
+          "Never rely on the sender name alone; sender IDs can be spoofed.",
+          "If anything feels off, contact the courier through a channel you looked up yourself."
+        ],
+        "lesson": "Not every message is a scam. Legitimate notices give you a safe way to verify without rushing you into clicking, paying, or sharing secrets."
+      }
+    },
+    {
+      "id": "government-grant-sms",
+      "title": "The Government Grant",
+      "category": "Government impersonation",
+      "channel": "SMS",
+      "difficulty": "beginner",
+      "estimated_minutes": 4,
+      "icon": "landmark",
+      "summary": "An official-sounding message says you qualify for a payout and must confirm your bank details through a link.",
+      "briefing": "A message claims a government agency is trying to pay you. Examine the sender, the link, and exactly what personal information is requested.",
+      "focus": ["Authority impersonation", "Bank detail request", "Shortened link"],
+      "evidence": {
+        "title": "Unknown sender",
+        "subtitle": "+65 8••• •••2",
+        "blocks": [
+          {
+            "type": "sms",
+            "time": "10:16 AM",
+            "segments": [
+              { "id": "s1", "text": "COMMUNITY SUPPORT OFFICE:" },
+              { "id": "s2", "text": "You have been approved for a $1,200 Cost-of-Living Grant." },
+              { "id": "s3", "text": "Claim before 6 PM today" },
+              { "id": "s4", "text": "at" },
+              { "id": "s5", "text": "cso-payout.example/claim" }
+            ]
+          },
+          {
+            "type": "sms",
+            "time": "10:16 AM",
+            "segments": [
+              { "id": "s6", "text": "Enter your full name, NRIC and bank account number to receive the funds." }
+            ]
+          }
+        ]
+      },
+      "verdict": "scam",
+      "clues": [
+        {
+          "id": "unsolicited-payout",
+          "segment_id": "s2",
+          "label": "Unexpected payout",
+          "category": "Authority impersonation",
+          "explanation": "Government payouts are not surprise prizes. Scammers borrow official-sounding titles to make a fake grant feel believable."
+        },
+        {
+          "id": "same-day-deadline",
+          "segment_id": "s3",
+          "label": "Same-day deadline",
+          "category": "Urgency",
+          "explanation": "A deadline of a few hours is designed to stop you from checking with the official agency before acting."
+        },
+        {
+          "id": "lookalike-claim-link",
+          "segment_id": "s5",
+          "label": "Look-alike claim link",
+          "category": "Suspicious URL",
+          "explanation": "The address imitates a government support scheme, but it is not an official government website. It likely opens a fake claim form."
+        },
+        {
+          "id": "personal-details-request",
+          "segment_id": "s6",
+          "label": "NRIC and bank details requested",
+          "category": "Personal data request",
+          "explanation": "No government agency asks for your NRIC and bank account number through an SMS link. This is an identity-theft and payment-fraud setup."
+        }
+      ],
+      "reasoning_keywords": [
+        { "label": "unsolicited government payout", "terms": ["grant", "payout", "government", "agency", "cso", "unsolicited", "surprise"] },
+        { "label": "deadline or urgency", "terms": ["6 pm", "today", "deadline", "urgent", "urgency", "rush", "pressure", "few hours"] },
+        { "label": "look-alike link", "terms": ["link", "url", "domain", "website", "address"] },
+        { "label": "NRIC or bank details requested", "terms": ["nric", "bank", "account number", "bank details", "personal details", "personal information", "identity"] }
+      ],
+      "report": {
+        "summary": "This is a scam. It impersonates a government support office and uses a fake grant to collect your NRIC and bank details.",
+        "danger": "With your NRIC and bank account details, scammers can attempt identity theft, unauthorised fund transfers, or follow-up calls that sound convincing because they already know your information.",
+        "next_steps": [
+          "Do not reply or open the link.",
+          "Check any government payout directly on official government websites or your Singpass app, not through a link in an SMS.",
+          "Never share your NRIC, bank account numbers, passwords, or one-time codes over SMS.",
+          "If you already shared details, contact your bank and report the scam."
+        ],
+        "lesson": "Official-sounding names are easy to copy. Real agencies do not use same-day deadlines and SMS links to collect banking details."
+      }
+    },
+    {
+      "id": "bank-security-alert",
+      "title": "Security Alert at Your Bank",
+      "category": "Bank impersonation",
+      "channel": "Email",
+      "difficulty": "intermediate",
+      "estimated_minutes": 5,
+      "icon": "landmark",
+      "summary": "Your bank supposedly locked your account after a suspicious transfer. A verification link promises to restore access.",
+      "briefing": "An urgent email warns of suspicious activity on your account. Inspect the sender domain, the wording, and where the verification link really leads.",
+      "focus": ["Sender domain", "Fear-based warning", "Credential harvesting"],
+      "evidence": {
+        "title": "Inbox",
+        "subtitle": "you@mail.example",
+        "blocks": [
+          {
+            "type": "email-meta",
+            "label": "From",
+            "segments": [{ "id": "s1", "text": "Lumen Bank Security <alerts@lumenbank-secure.example>" }]
+          },
+          {
+            "type": "email-meta",
+            "label": "To",
+            "segments": [{ "id": "s2", "text": "you@mail.example" }]
+          },
+          {
+            "type": "email-meta",
+            "label": "Subject",
+            "segments": [{ "id": "s3", "text": "Account security notification" }]
+          },
+          {
+            "type": "email-meta",
+            "label": "Date",
+            "segments": [{ "id": "s4", "text": "Today, 03:14 AM" }]
+          },
+          {
+            "type": "email-heading",
+            "segments": [{ "id": "s5", "text": "Security check required for your account" }]
+          },
+          {
+            "type": "email-paragraph",
+            "segments": [{ "id": "s6", "text": "We noticed a transfer of S$2,480.00 from your account to an unverified recipient." }]
+          },
+          {
+            "type": "email-paragraph",
+            "segments": [
+              { "id": "s7", "text": "To keep your funds safe, verify your identity and" },
+              { "id": "s8", "text": "confirm your password and PIN" },
+              { "id": "s9", "text": "before your account is locked" },
+              { "id": "s10", "text": "within 24 hours." }
+            ]
+          },
+          {
+            "type": "email-paragraph",
+            "segments": [{ "id": "s11", "text": "Use the secure link below to continue:" }]
+          },
+          {
+            "type": "email-link",
+            "segments": [{ "id": "s12", "text": "https://lumenbank-secure.example/verify-account" }]
+          },
+          {
+            "type": "email-signoff",
+            "segments": [{ "id": "s13", "text": "Lumen Bank Security Team" }]
+          },
+          {
+            "type": "email-signoff",
+            "segments": [{ "id": "s14", "text": "Official site: lumenbank-sg.example" }]
+          }
+        ]
+      },
+      "verdict": "scam",
+      "clues": [
+        {
+          "id": "spoofed-sender-domain",
+          "segment_id": "s1",
+          "label": "Mismatched sender domain",
+          "category": "Sender spoofing",
+          "explanation": "The sender uses 'lumenbank-secure.example', but the official site at the bottom of the email is 'lumenbank-sg.example'. Scammers register look-alike domains to pass a quick glance."
+        },
+        {
+          "id": "credential-request",
+          "segment_id": "s8",
+          "label": "Asks for your password and PIN",
+          "category": "Credential harvesting",
+          "explanation": "No real bank asks you to confirm your password or PIN by email. These are the exact details needed to take over your account."
+        },
+        {
+          "id": "fear-deadline",
+          "segment_id": "s10",
+          "label": "Fear-based 24-hour deadline",
+          "category": "Urgency",
+          "explanation": "Threatening to lock your account within 24 hours creates panic. The goal is to make you act before you notice the fake domain."
+        },
+        {
+          "id": "mismatched-verify-link",
+          "segment_id": "s12",
+          "label": "Verification link on the fake domain",
+          "category": "Suspicious URL",
+          "explanation": "The link goes to the same look-alike domain as the sender, not the official bank site. It likely opens a fake login page that captures whatever you type."
+        }
+      ],
+      "reasoning_keywords": [
+        { "label": "mismatched sender or link domain", "terms": ["domain", "sender", "email address", "link", "url", "lumenbank-secure", "look-alike", "lookalike"] },
+        { "label": "asks for password or PIN", "terms": ["password", "pin", "credentials", "login details", "verify your identity", "banking details"] },
+        { "label": "urgency or threat", "terms": ["24 hours", "urgent", "urgency", "locked", "threat", "deadline", "pressure", "fear"] },
+        { "label": "verify independently", "terms": ["official app", "bank app", "official website", "call the bank", "call back", "verify independently", "verify through", "number on the back"] }
+      ],
+      "report": {
+        "summary": "This is a scam. It uses a look-alike bank domain, a frightening 24-hour deadline, and a fake login page to steal your banking credentials.",
+        "danger": "If you enter your username, password, and PIN, the scammers can log in, approve transfers, or add a payee. The transfer warning in the email is invented to make you panic.",
+        "next_steps": [
+          "Do not click the link or reply to the email.",
+          "Open your bank's official app or type the bank's official website address yourself.",
+          "Call the number on the back of your bank card if you are worried about your account.",
+          "If you entered credentials, change your password immediately and alert your bank."
+        ],
+        "lesson": "Security alerts should send you to the official app, not to a login page inside an email. Always compare the sender domain with the organisation's real website."
+      }
+    },
+    {
+      "id": "recruitment-whatsapp-offer",
+      "title": "The Dream Job Offer",
+      "category": "Job recruitment",
+      "channel": "Chat",
+      "difficulty": "intermediate",
+      "estimated_minutes": 5,
+      "icon": "briefcase",
+      "summary": "A recruiter offers flexible work with unusually high pay and asks you to pay for onboarding before your first task.",
+      "briefing": "A recruiter contacts you on a messaging app about a role you never applied for. Check who is hiring, what the work involves, and who is paying whom.",
+      "focus": ["Upfront payment", "Unrealistic salary", "Unverified recruiter"],
+      "evidence": {
+        "title": "NovaHire — Hiring Team",
+        "subtitle": "Chat · Unknown contact",
+        "blocks": [
+          {
+            "type": "chat-divider",
+            "segments": [{ "id": "s1", "text": "Today" }]
+          },
+          {
+            "type": "chat",
+            "author": "NovaHire — Hiring Team",
+            "avatar": "NH",
+            "side": "in",
+            "time": "9:12 AM",
+            "segments": [
+              { "id": "s2", "text": "Hi! I'm Kelly from NovaHire." },
+              { "id": "s3", "text": "We found your profile and picked you for a remote admin role paying S$6,500 a month." }
+            ]
+          },
+          {
+            "type": "chat",
+            "author": "You",
+            "side": "out",
+            "time": "9:14 AM",
+            "segments": [{ "id": "s4", "text": "Sounds interesting. What do I need to do?" }]
+          },
+          {
+            "type": "chat",
+            "author": "NovaHire — Hiring Team",
+            "avatar": "NH",
+            "side": "in",
+            "time": "9:15 AM",
+            "segments": [
+              { "id": "s5", "text": "Before you start, you need to" },
+              { "id": "s6", "text": "pay a S$150 onboarding fee" },
+              { "id": "s7", "text": "for your work account." }
+            ]
+          },
+          {
+            "type": "chat",
+            "author": "NovaHire — Hiring Team",
+            "avatar": "NH",
+            "side": "in",
+            "time": "9:15 AM",
+            "segments": [
+              { "id": "s8", "text": "Send it by" },
+              { "id": "s9", "text": "PayNow to 8••• •••4" },
+              { "id": "s10", "text": "within 30 minutes" },
+              { "id": "s11", "text": "to secure your slot." }
+            ]
+          }
+        ]
+      },
+      "verdict": "scam",
+      "clues": [
+        {
+          "id": "unrealistic-salary",
+          "segment_id": "s3",
+          "label": "Unrealistic pay for an easy remote role",
+          "category": "Unrealistic offer",
+          "explanation": "Being picked without applying, for a remote admin role paying S$6,500 a month, is a classic lure. The promise is designed to make the next request feel worth it."
+        },
+        {
+          "id": "upfront-onboarding-fee",
+          "segment_id": "s6",
+          "label": "You are asked to pay to start work",
+          "category": "Upfront payment",
+          "explanation": "Legitimate employers pay you; they do not charge you an onboarding fee. Any request for money before your first task is a major red flag."
+        },
+        {
+          "id": "personal-paynow-transfer",
+          "segment_id": "s9",
+          "label": "Payment to a personal number",
+          "category": "Unusual payment instruction",
+          "explanation": "A real company would not collect staff fees through a PayNow transfer to a mobile number. This makes the payment hard to trace or reverse."
+        },
+        {
+          "id": "thirty-minute-deadline",
+          "segment_id": "s10",
+          "label": "30-minute countdown",
+          "category": "Urgency",
+          "explanation": "The rushed deadline is designed to stop you from checking whether NovaHire or the job is real."
+        }
+      ],
+      "reasoning_keywords": [
+        { "label": "upfront fee or transfer", "terms": ["fee", "pay", "payment", "onboarding", "transfer", "paynow", "money", "deposit"] },
+        { "label": "unrealistic pay or role", "terms": ["salary", "6,500", "6500", "too good", "unrealistic", "high pay", "remote", "never applied", "picked me"] },
+        { "label": "urgency or deadline", "terms": ["30 minutes", "30-minute", "urgent", "urgency", "rush", "deadline", "limited", "pressure"] },
+        { "label": "verify the recruiter or company", "terms": ["recruiter", "company", "official website", "verify", "unverified", "hr", "never pay", "legitimate employer", "careers page"] }
+      ],
+      "report": {
+        "summary": "This is a scam. A fake recruiter dangles an unrealistically well-paid job, then asks you to pay an upfront fee to a personal PayNow number.",
+        "danger": "Once you pay the S$150, the 'job' will disappear or you will be asked for more fees. Scammers may also reuse your details for follow-up scams.",
+        "next_steps": [
+          "Do not pay any fee to get a job. Legitimate employers pay you, not the other way round.",
+          "Verify the recruiter and role through the company's official careers page or a phone number you look up yourself.",
+          "Do not send money to personal numbers or crypto wallets.",
+          "Report the contact in the app and warn friends who may receive the same offer."
+        ],
+        "lesson": "A job offer that promises high pay for little work and asks for money upfront is a major red flag. Real hiring does not involve paying to be hired."
+      }
+    },
+    {
+      "id": "account-verification-email",
+      "title": "Account Verification Email",
+      "category": "Phishing email",
+      "channel": "Email",
+      "difficulty": "intermediate",
+      "estimated_minutes": 5,
+      "icon": "mail-warning",
+      "summary": "An email warns that your account will be suspended within 24 hours unless you re-enter your password.",
+      "briefing": "A familiar-looking service says your account is about to be suspended. Check the real sender address, the greeting, the link target, and the threat behind the request.",
+      "focus": ["Display name spoofing", "Countdown threat", "Password request"],
+      "evidence": {
+        "title": "Inbox",
+        "subtitle": "you@mail.example",
+        "blocks": [
+          {
+            "type": "email-meta",
+            "label": "From",
+            "segments": [{ "id": "s1", "text": "NimbusDrive Support <support@nimbusdrive-verify.example>" }]
+          },
+          {
+            "type": "email-meta",
+            "label": "To",
+            "segments": [{ "id": "s2", "text": "you@mail.example" }]
+          },
+          {
+            "type": "email-meta",
+            "label": "Subject",
+            "segments": [{ "id": "s3", "text": "Your NimbusDrive account status" }]
+          },
+          {
+            "type": "email-meta",
+            "label": "Date",
+            "segments": [{ "id": "s4", "text": "Today, 02:07 AM" }]
+          },
+          {
+            "type": "email-paragraph",
+            "segments": [{ "id": "s5", "text": "Dear Customer," }]
+          },
+          {
+            "type": "email-paragraph",
+            "segments": [{ "id": "s6", "text": "We detected unusual sign-in activity on your NimbusDrive account." }]
+          },
+          {
+            "type": "email-paragraph",
+            "segments": [
+              { "id": "s7", "text": "To avoid suspension," },
+              { "id": "s8", "text": "confirm your password and billing details" },
+              { "id": "s9", "text": "within 24 hours." }
+            ]
+          },
+          {
+            "type": "email-paragraph",
+            "segments": [{ "id": "s10", "text": "Click the link below to verify your account:" }]
+          },
+          {
+            "type": "email-link",
+            "segments": [{ "id": "s11", "text": "https://nimbusdrive-verify.example/login" }]
+          },
+          {
+            "type": "email-signoff",
+            "segments": [{ "id": "s12", "text": "NimbusDrive Account Team" }]
+          },
+          {
+            "type": "email-signoff",
+            "segments": [{ "id": "s13", "text": "Official site: nimbusdrive.example" }]
+          }
+        ]
+      },
+      "verdict": "scam",
+      "clues": [
+        {
+          "id": "phishing-sender-domain",
+          "segment_id": "s1",
+          "label": "Sender uses a look-alike domain",
+          "category": "Sender spoofing",
+          "explanation": "The real service uses 'nimbusdrive.example', but the sender is on 'nimbusdrive-verify.example'. Adding a convincing word like 'verify' does not make a domain official."
+        },
+        {
+          "id": "generic-greeting",
+          "segment_id": "s5",
+          "label": "Generic greeting",
+          "category": "Mass phishing",
+          "explanation": "'Dear Customer' shows the sender does not know your name. A service you actually use usually addresses you personally."
+        },
+        {
+          "id": "password-and-billing-request",
+          "segment_id": "s8",
+          "label": "Password and billing details requested",
+          "category": "Credential harvesting",
+          "explanation": "A genuine security notice never asks you to confirm your password or card details through an email link. This is how phishing pages harvest account and payment data."
+        },
+        {
+          "id": "suspension-deadline",
+          "segment_id": "s9",
+          "label": "Suspension threat with a 24-hour deadline",
+          "category": "Urgency",
+          "explanation": "The threat of losing your account within 24 hours is designed to override caution and push you to click."
+        },
+        {
+          "id": "phishing-login-link",
+          "segment_id": "s11",
+          "label": "Login link on the fake domain",
+          "category": "Suspicious URL",
+          "explanation": "The link matches the fake sender domain, not the official site. It likely leads to a copied login page that steals whatever you enter."
+        }
+      ],
+      "reasoning_keywords": [
+        { "label": "mismatched sender or link domain", "terms": ["domain", "sender", "email address", "link", "url", "nimbusdrive-verify", "look-alike", "lookalike"] },
+        { "label": "generic greeting", "terms": ["dear customer", "generic", "no name", "doesn't use my name", "does not use my name", "greeting"] },
+        { "label": "asks for password or billing details", "terms": ["password", "billing", "card details", "credentials", "login details", "payment details", "billing details"] },
+        { "label": "urgency or suspension threat", "terms": ["24 hours", "urgent", "urgency", "suspended", "suspension", "deadline", "threat", "pressure"] },
+        { "label": "navigate to the service directly", "terms": ["official website", "official app", "type the address", "log in directly", "verify independently", "official site"] }
+      ],
+      "report": {
+        "summary": "This is a phishing email. It copies a cloud storage brand, uses a look-alike domain, and pressures you to enter your password and billing details.",
+        "danger": "The fake login page captures your password, and the billing form captures your card details. Attackers can then access your files, other accounts that reuse the password, and your payment method.",
+        "next_steps": [
+          "Do not click the link or download any attachments.",
+          "Open NimbusDrive by typing its official address or using your saved bookmark, then check your account status.",
+          "Never re-enter your password from a link in an email.",
+          "If you entered details, change your password, enable two-factor authentication, and contact your bank if card details were shared."
+        ],
+        "lesson": "Phishing works by copying familiar brands and adding pressure. Check the real domain, notice generic greetings, and always navigate to the service yourself."
+      }
+    },
+    {
+      "id": "investment-telegram-group",
+      "title": "Guaranteed Returns",
+      "category": "Investment",
+      "channel": "Chat",
+      "difficulty": "expert",
+      "estimated_minutes": 6,
+      "icon": "trending-up",
+      "summary": "A chat group shows screenshots of huge profits and invites you to deposit funds into a limited-time crypto plan.",
+      "briefing": "Screenshots, testimonials, and a closing window are all competing for your attention. Examine who is promoting the plan, how returns are promised, and where your money would go.",
+      "focus": ["Guaranteed profits", "Manufactured social proof", "Pressure to deposit"],
+      "evidence": {
+        "title": "Crypto Accelerators VIP",
+        "subtitle": "Group chat · 148 members",
+        "blocks": [
+          {
+            "type": "chat-divider",
+            "segments": [{ "id": "s1", "text": "Today" }]
+          },
+          {
+            "type": "chat",
+            "author": "Marcus Tan",
+            "avatar": "MT",
+            "side": "in",
+            "time": "10:02 AM",
+            "segments": [
+              { "id": "s2", "text": "Welcome to the VIP group! I'm Marcus, your investment coach." },
+              { "id": "s3", "text": "Our AI trading plan guarantees 18% returns every week." }
+            ]
+          },
+          {
+            "type": "chat",
+            "author": "Priya S.",
+            "avatar": "PS",
+            "side": "in",
+            "time": "10:04 AM",
+            "segments": [{ "id": "s4", "text": "I started with S$1,000 last month and already withdrew S$3,400. Screenshot attached!" }]
+          },
+          {
+            "type": "chat",
+            "author": "Marcus Tan",
+            "avatar": "MT",
+            "side": "in",
+            "time": "10:06 AM",
+            "segments": [
+              { "id": "s5", "text": "Only 3 spots left for this week's batch." },
+              { "id": "s6", "text": "Deposit at least S$1,500 before Friday to" },
+              { "id": "s7", "text": "the demo wallet 0xDEMO-7F3A-91C2" },
+              { "id": "s8", "text": "and I'll send you the profit dashboard." }
+            ]
+          },
+          {
+            "type": "chat",
+            "author": "You",
+            "side": "out",
+            "time": "10:08 AM",
+            "segments": [{ "id": "s9", "text": "Is this licensed in Singapore?" }]
+          },
+          {
+            "type": "chat",
+            "author": "Marcus Tan",
+            "avatar": "MT",
+            "side": "in",
+            "time": "10:09 AM",
+            "segments": [
+              { "id": "s10", "text": "No need to worry about licences — our lawyers handle everything overseas." },
+              { "id": "s11", "text": "Message me when you're ready." }
+            ]
+          }
+        ]
+      },
+      "verdict": "scam",
+      "clues": [
+        {
+          "id": "guaranteed-weekly-returns",
+          "segment_id": "s3",
+          "label": "Guaranteed high weekly returns",
+          "category": "Unrealistic returns",
+          "explanation": "No legitimate investment can guarantee 18% every week. If an 'AI plan' could reliably do that, it would not be sold in a chat group."
+        },
+        {
+          "id": "profit-screenshot-testimonial",
+          "segment_id": "s4",
+          "label": "Unverifiable profit screenshot",
+          "category": "Manufactured social proof",
+          "explanation": "Screenshots are easy to fake, and enthusiastic group members may be working with the promoter. One story proves nothing about real withdrawals."
+        },
+        {
+          "id": "limited-spots",
+          "segment_id": "s5",
+          "label": "Artificial scarcity",
+          "category": "Pressure tactic",
+          "explanation": "'Only 3 spots left' pushes you to transfer money quickly, before you check whether the platform is real or regulated."
+        },
+        {
+          "id": "unverified-crypto-wallet",
+          "segment_id": "s7",
+          "label": "Deposit to an unverified crypto wallet",
+          "category": "Unusual payment instruction",
+          "explanation": "You are asked to send funds directly to a wallet instead of a regulated platform. Crypto transfers are fast and usually irreversible."
+        },
+        {
+          "id": "evasive-about-regulation",
+          "segment_id": "s10",
+          "label": "Evasive answer about licensing",
+          "category": "Regulation red flag",
+          "explanation": "A licensed adviser would not brush off a direct question about regulation. 'Our lawyers handle everything overseas' is a warning sign, not reassurance."
+        }
+      ],
+      "reasoning_keywords": [
+        { "label": "guaranteed returns", "terms": ["guarantee", "guaranteed", "18%", "weekly", "returns", "profit", "too good"] },
+        { "label": "fake testimonials or social proof", "terms": ["screenshot", "testimonial", "fake", "shill", "proof", "members", "priya"] },
+        { "label": "urgency or scarcity", "terms": ["3 spots", "three spots", "spots", "limited", "before friday", "cutoff", "urgent", "urgency", "pressure", "scarcity"] },
+        { "label": "risky payment or wallet", "terms": ["wallet", "crypto", "deposit", "transfer", "irreversible", "unverified", "1,500", "1500"] },
+        { "label": "unlicensed or evasive about regulation", "terms": ["licence", "license", "licensed", "regulated", "mas", "overseas", "evasive", "lawyers", "authority"] },
+        { "label": "verify before investing", "terms": ["verify", "check", "mas register", "official", "research", "independent", "never rush"] }
+      ],
+      "report": {
+        "summary": "This is a scam. It combines guaranteed returns, fake social proof, scarcity, an unverified crypto wallet, and an evasive answer about regulation.",
+        "danger": "Crypto transfers are usually irreversible. Once you send funds to the wallet, the group can disappear, and a fake profit dashboard may ask for more 'tax' or 'withdrawal fees'.",
+        "next_steps": [
+          "Do not transfer any money or crypto.",
+          "Check whether the person or platform appears on the Monetary Authority of Singapore's official financial institutions directory and investor alert list.",
+          "Be sceptical of screenshots, group testimonials, and guaranteed returns.",
+          "If you have already transferred funds, stop further payments and report it to the police promptly."
+        ],
+        "lesson": "High returns plus low risk plus urgency is a classic investment scam pattern. Legitimate investments are regulated, explain risks, and never guarantee profits."
+      }
+    },
+    {
+      "id": "flash-sale-instagram-store",
+      "title": "Flash Sale, Fake Store",
+      "category": "Online shopping",
+      "channel": "Website",
+      "difficulty": "expert",
+      "estimated_minutes": 6,
+      "icon": "shopping-bag",
+      "summary": "A social media ad advertises a luxury item at 85% off, but payment is only accepted through direct transfer.",
+      "briefing": "A deal looks almost too good to be true. Examine the web address, payment method, contact details, and signs that the storefront was built yesterday.",
+      "focus": ["Unbeatable price", "Direct transfer only", "Thin storefront"],
+      "evidence": {
+        "title": "LUXEBAZAAR-SG",
+        "subtitle": "Found via social media ad",
+        "blocks": [
+          {
+            "type": "website-urlbar",
+            "segments": [{ "id": "w1", "text": "https://luxebazaar-sg.example/flash-sale" }]
+          },
+          {
+            "type": "website-nav",
+            "segments": [
+              { "id": "w2", "text": "LUXEBAZAAR-SG" },
+              { "id": "w3", "text": "Flash Sale" },
+              { "id": "w4", "text": "Contact us on Instagram only" }
+            ]
+          },
+          {
+            "type": "website-hero",
+            "segments": [{ "id": "w5", "text": "Designer Handbag Clearance" }]
+          },
+          {
+            "type": "website-subhead",
+            "segments": [{ "id": "w6", "text": "Authentic luxury bags at prices you won't believe." }]
+          },
+          {
+            "type": "website-offer",
+            "segments": [{ "id": "w7", "text": "85% OFF — today only! Only 2 left at this price." }]
+          },
+          {
+            "type": "website-notice",
+            "segments": [{ "id": "w8", "text": "Pay by direct transfer to 8••• •••9 — no card or platform payments." }]
+          },
+          {
+            "type": "website-footer",
+            "segments": [{ "id": "w9", "text": "No refunds or returns once payment is sent." }]
+          },
+          {
+            "type": "website-footer",
+            "segments": [{ "id": "w10", "text": "LUXEBAZAAR-SG © 2026" }]
+          }
+        ]
+      },
+      "verdict": "scam",
+      "clues": [
+        {
+          "id": "unverified-store-domain",
+          "segment_id": "w1",
+          "label": "Unverified look-alike storefront",
+          "category": "Unverified domain",
+          "explanation": "The address imitates a luxury marketplace, but it is not a known retailer's site. Scam shops are often cloned or built quickly on cheap domains."
+        },
+        {
+          "id": "instagram-only-contact",
+          "segment_id": "w4",
+          "label": "Contact through Instagram only",
+          "category": "No verifiable contact",
+          "explanation": "A real shop gives a verifiable phone number, address, or registered business details. A social media DM is easy to create and abandon."
+        },
+        {
+          "id": "unbeatable-price-scarcity",
+          "segment_id": "w7",
+          "label": "Unbeatable price and scarcity",
+          "category": "Too-good-to-be-true offer",
+          "explanation": "85% off a luxury bag with 'only 2 left' is bait. The discount and countdown are designed to override your judgement."
+        },
+        {
+          "id": "direct-transfer-only",
+          "segment_id": "w8",
+          "label": "Direct transfer only",
+          "category": "Unusual payment instruction",
+          "explanation": "Refusing cards and platform payments removes buyer protection. A direct transfer is like handing over cash to a stranger."
+        },
+        {
+          "id": "no-refund-policy",
+          "segment_id": "w9",
+          "label": "No refunds or returns",
+          "category": "Missing buyer protection",
+          "explanation": "A no-refund rule is a warning sign on an unknown storefront. Combined with direct transfer, you have no way to recover your money."
+        }
+      ],
+      "reasoning_keywords": [
+        { "label": "price is too good to be true", "terms": ["85%", "too good", "cheap", "price", "discount", "360", "2,400", "2400", "unrealistic", "bargain"] },
+        { "label": "direct transfer or no buyer protection", "terms": ["transfer", "paynow", "direct", "no card", "platform", "buyer protection", "payment"] },
+        { "label": "no refunds or returns", "terms": ["refund", "refunded", "return", "returns", "no returns", "policy", "protection"] },
+        { "label": "unverified contact or domain", "terms": ["domain", "website", "url", "instagram only", "instagram", "contact", "no address", "unverified", "look-alike", "lookalike"] },
+        { "label": "urgency or scarcity", "terms": ["today only", "2 left", "two left", "urgent", "urgency", "scarcity", "pressure", "limited"] },
+        { "label": "verify the store first", "terms": ["reviews", "search", "verify", "trusted", "reputable", "official", "check the store"] }
+      ],
+      "report": {
+        "summary": "This is a scam. The storefront uses an unverified look-alike domain, a too-good-to-be-true price, direct-transfer payment, and a no-refund policy.",
+        "danger": "Direct transfers usually have no chargeback or buyer protection. Once you send money, the store can vanish, leaving you without the item or a way to recover your funds.",
+        "next_steps": [
+          "Do not transfer money or send personal details.",
+          "Buy from established marketplaces that hold payment until delivery, or use a card with chargeback protection.",
+          "Search for independent reviews and check the store's contact details and return policy.",
+          "If you already paid, contact your bank immediately and report the transaction."
+        ],
+        "lesson": "A polished website is not proof of a real business. Check the domain, payment method, contact details, and refund policy before trusting an online store."
+      }
+    },
+    {
+      "id": "genuine-card-alert",
+      "title": "A Quiet Card Alert",
+      "category": "Bank alert",
+      "channel": "Email",
+      "difficulty": "expert",
+      "estimated_minutes": 5,
+      "icon": "shield-check",
+      "summary": "A bank email describes a recent card transaction you recognise, with no link and no request for information.",
+      "briefing": "An email from your bank describes a recent card transaction. Examine the sender, the wording, and whether the message asks you to do anything at all.",
+      "focus": ["Sender authenticity", "Transaction details", "Requests for action"],
+      "evidence": {
+        "title": "Inbox",
+        "subtitle": "alex.tan@mail.example",
+        "blocks": [
+          {
+            "type": "email-meta",
+            "label": "From",
+            "segments": [{ "id": "s1", "text": "Lumen Bank Alerts <alerts@lumenbank-sg.example>" }]
+          },
+          {
+            "type": "email-meta",
+            "label": "To",
+            "segments": [{ "id": "s2", "text": "alex.tan@mail.example" }]
+          },
+          {
+            "type": "email-meta",
+            "label": "Subject",
+            "segments": [{ "id": "s3", "text": "Card transaction alert: S$42.80 at Kopi & Co." }]
+          },
+          {
+            "type": "email-meta",
+            "label": "Date",
+            "segments": [{ "id": "s4", "text": "Today, 12:41 PM" }]
+          },
+          {
+            "type": "email-paragraph",
+            "segments": [{ "id": "s5", "text": "Hello Alex," }]
+          },
+          {
+            "type": "email-paragraph",
+            "segments": [{ "id": "s6", "text": "Your debit card ending 4821 was used for S$42.80 at Kopi & Co. today at 12:38 PM." }]
+          },
+          {
+            "type": "email-paragraph",
+            "segments": [{ "id": "s7", "text": "If this was you, no action is needed." }]
+          },
+          {
+            "type": "email-paragraph",
+            "segments": [{ "id": "s8", "text": "If you do not recognise this transaction, call the number on the back of your card or open the Lumen Bank app." }]
+          },
+          {
+            "type": "email-paragraph",
+            "segments": [{ "id": "s9", "text": "For your security, we will never ask for your password, PIN, or one-time code by email." }]
+          },
+          {
+            "type": "email-signoff",
+            "segments": [{ "id": "s10", "text": "Lumen Bank Alerts" }]
+          },
+          {
+            "type": "email-signoff",
+            "segments": [{ "id": "s11", "text": "Official site: lumenbank-sg.example" }]
+          }
+        ]
+      },
+      "verdict": "legitimate",
+      "clues": [],
+      "reasoning_keywords": [
+        { "label": "no link or attachment", "terms": ["no link", "no links", "no attachment", "doesn't ask me to click", "does not ask me to click", "no url"] },
+        { "label": "no personal information requested", "terms": ["no password", "no pin", "no otp", "no one-time code", "doesn't ask for", "does not ask for", "no personal information", "no request", "no details", "never ask"] },
+        { "label": "official app or number on the card", "terms": ["official app", "bank app", "lumen bank app", "number on the back", "call the bank", "official website", "verify"] },
+        { "label": "correct sender domain", "terms": ["domain", "sender", "lumenbank-sg", "official email", "email address", "official domain"] },
+        { "label": "recognised or expected transaction", "terms": ["recognise", "recognize", "expected", "my transaction", "normal", "kopi", "42.80", "no action"] },
+        { "label": "legitimate verdict", "terms": ["legitimate", "genuine", "real", "safe", "not a scam"] }
+      ],
+      "report": {
+        "summary": "This is legitimate. It is a routine card alert from Lumen Bank's official domain, with no links, no requests for information, and clear instructions to verify through official channels if needed.",
+        "legit_signals": [
+          "The sender domain matches Lumen Bank's official site.",
+          "It uses your name and gives specific, checkable transaction details.",
+          "It asks for no reply, no click, and no personal information.",
+          "It points you to the number on your card or the official app."
+        ],
+        "next_steps": [
+          "You do not need to act if you recognise the transaction.",
+          "If you do not recognise it, open the Lumen Bank app or call the number on the back of your card — never use contact details from a surprise message.",
+          "Stay alert for copycat emails: real bank alerts never ask for your password, PIN, or one-time code."
+        ],
+        "lesson": "Staying safe does not mean treating every message as a scam. Check the sender, the request, and the verification route. A legitimate alert gives you a safe path that does not depend on the message itself."
+      }
+    }
+  ]
+}
